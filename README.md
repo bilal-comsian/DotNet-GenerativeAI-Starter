@@ -15,29 +15,22 @@ The application uses configuration from `appsettings.json` to determine the AI p
 ```json
 {
   "Ai": {
-    "Endpoint": "https://api.openai.com/v1",
-    "Model": "gpt-4.1-mini",  
-    "ApiKey": "your-api-key-here"
+    "Endpoint": "http://localhost:11434",
+    "Model": "qwen3-coder:30b",  
+    "ApiKey": ""
   }
 }
 ```
 
-### Using with OpenAI
-
-To use this application with OpenAI:
-
-1. Set the endpoint to `https://api.openai.com/v1`
-2. Set the model to one of the available OpenAI models (e.g., `gpt-4`, `gpt-3.5-turbo`)
-3. Provide your OpenAI API key in the `ApiKey` field
-
 ### Using with Qwen
 
-To use this application with Qwen:
+To use this application with Qwen models:
 
 1. **For local Qwen models using Ollama**:
-   - Set the endpoint to `http://localhost:11434`
-   - Set the model to the name of your Qwen model (e.g., `qwen2:7b`, `qwen2:14b`)
+   - Set the endpoint to `http://localhost:11434` 
+   - Set the model to the name of your Qwen model (e.g., `qwen2:7b`, `qwen2:14b`, or `qwen3-coder:30b`)
    - No API key is required for local models
+   - Make sure Ollama service is running (`ollama serve`)
 
 2. **For remote Qwen services**:
    - Set the endpoint to the Qwen service URL
@@ -47,7 +40,7 @@ To use this application with Qwen:
 ### Running the Application
 
 ```bash
-dotnet run
+dotnet run --environment Qwen
 ```
 
 The application will start and listen on the default port (typically 5000 or 5001).
