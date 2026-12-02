@@ -1,75 +1,55 @@
 # DotNet Generative AI Starter
 
-This is a .NET Web API application that demonstrates using generative AI services through the Microsoft.Extensions.AI abstraction. It currently supports OpenAI but can be configured to work with other providers like Qwen.
+A .NET Web API that sends chat prompts to a local Qwen model served by Ollama.
 
-## Getting Started
+## Prerequisites
 
-### Prerequisites
 - .NET 10 SDK
-- A compatible AI service endpoint and API key
+- [Ollama](https://ollama.com/) with a Qwen model downloaded
 
-### Configuration
+## Configuration
 
-The application uses configuration from `appsettings.json` to determine the AI provider settings:
+The default configuration is in `appsettings.json`:
 
 ```json
 {
   "Ai": {
-    "Endpoint": "https://api.openai.com/v1",
-    "Model": "gpt-4.1-mini",  
-    "ApiKey": "your-api-key-here"
+    "Endpoint": "http://localhost:11434",
+    "Model": "qwen3-coder:30b",
+    "ApiKey": ""
   }
 }
 ```
 
-### Using with OpenAI
+The `Qwen` environment configuration in `appsettings.Qwen.json` uses `qwen2:7b` instead. Ollama runs locally at `http://localhost:11434`, so no API key is needed. Change `Ai:Model` to the exact name of a model available in your Ollama installation.
 
-To use this application with OpenAI:
+## Run
 
-1. Set the endpoint to `https://api.openai.com/v1`
-2. Set the model to one of the available OpenAI models (e.g., `gpt-4`, `gpt-3.5-turbo`)
-3. Provide your OpenAI API key in the `ApiKey` field
-
-### Using with Qwen
-
-To use this application with Qwen:
-
-1. **For local Qwen models using Ollama**:
-   - Set the endpoint to `http://localhost:11434`
-   - Set the model to the name of your Qwen model (e.g., `qwen2:7b`, `qwen2:14b`)
-   - No API key is required for local models
-
-2. **For remote Qwen services**:
-   - Set the endpoint to the Qwen service URL
-   - Set the model to the appropriate Qwen model name
-   - Provide your API key in the `ApiKey` field
-
-### Running the Application
+Download the model configured in the default settings and start the API:
 
 ```bash
+ollama pull qwen3-coder:30b
 dotnet run
 ```
 
-The application will start and listen on the default port (typically 5000 or 5001).
+To use the `appsettings.Qwen.json` configuration instead, download its model and set the environment to `Qwen`:
 
-## API Endpoints
+```bash
+ollama pull qwen2:7b
+dotnet run --environment Qwen
+```
+
+Make sure the Ollama service is running before sending requests.
+
+## API
 
 - **POST** `/api/ai/chat`
-  - Sends a chat prompt to the AI service
-  - Request body: `{ "prompt": "your question here" }`
-  - Response: `{"answer": "AI response text"}`
+- Request: `{"prompt":"your question here"}`
+- Response: `{"answer":"AI response text"}`
 
-## Building and Deployment
+## Build
 
 ```bash
 dotnet build
 dotnet publish -c Release
 ```
-
-## Architecture
-
-The application follows a clean architecture pattern with:
-- Controller layer for handling HTTP requests
-- Service layer for business logic  
-- Options layer for configuration management
-- Microsoft.Extensions.AI abstraction for easy provider switching
