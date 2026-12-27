@@ -5,6 +5,7 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
 {
  public async ValueTask<bool> TryHandleAsync(HttpContext context,Exception exception,CancellationToken ct)
  {
+  if(exception is OperationCanceledException && context.RequestAborted.IsCancellationRequested)return false;
   var unavailable=exception is HttpRequestException or TaskCanceledException;
   var status=unavailable?503:500;
   logger.LogError(exception,"Request failed. TraceId: {TraceId}",context.TraceIdentifier);
