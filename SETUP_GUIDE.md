@@ -1,120 +1,73 @@
-# Setting up DotNet Generative AI Starter with Qwen
-
-This guide explains how to configure and run the application with Qwen models, either locally using Ollama or remotely.
+# Setup guide
 
 ## Prerequisites
 
-1. **.NET 10 SDK** installed
-2. **Ollama** installed (for local Qwen models) or access to a Qwen API endpoint (for remote models)
+- .NET 10 SDK
+- Ollama
+- Docker Desktop or PostgreSQL with the pgvector extension
 
-## Using Local Qwen Models with Ollama
+## Local setup
 
-### 1. Install and Run Ollama
-
-If you don't have Ollama installed:
-
-```bash
-# Download and install Ollama from https://ollama.com/download
-```
-
-### 2. Pull a Qwen Model
-
-Run this in your terminal:
+Pull both models:
 
 ```bash
-ollama pull qwen2:7b
+ollama pull qwen3-coder:30b
+ollama pull qwen3-embedding:0.6b
 ```
 
-### 3. Run Ollama Server
-
-Ollama should run automatically after installation, but to ensure it's running:
+Start PostgreSQL:
 
 ```bash
-ollama serve
+docker compose up -d
 ```
 
-### 4. Configure the Application
+The default API connection string targets the Compose database. Override `ConnectionStrings__KnowledgeBase` for a separately managed PostgreSQL instance.
 
-Update `appsettings.json` or create `appsettings.Qwen.json` with:
-
-```json
-{
-  "Ai": {
-    "Endpoint": "http://localhost:11434",
-    "Model": "qwen2:7b",
-    "ApiKey": ""
-  }
-}
-```
-
-### 5. Run the Application
-
-Build and run the application:
+Run the API:
 
 ```bash
-dotnet build
-dotnet run --environment Qwen
+cd src/DotNetGenerativeAI.Api
+dotnet restore
+dotnet run
 ```
 
-## Using Remote Qwen API
+At startup, the application enables the pgvector extension and creates the `knowledge_chunks` table if it does not exist. The database user therefore needs permission to install the extension on first run, or an administrator should provision it beforehand.
 
-If you're using a hosted Qwen service:
+## API examples
 
-1. Set the Endpoint to your Qwen API endpoint (e.g., `https://dashscope.aliyuncs.com/api/v1`)
-2. Set the Model to the appropriate Qwen model name
-3. Provide your API key in the `ApiKey` field
-
-Example configuration for remote Qwen:
-```json
-{
-  "Ai": {
-    "Endpoint": "https://dashscope.aliyuncs.com/api/v1",
-    "Model": "qwen-plus",
-    "ApiKey": "your-api-key-here"
-  }
-}
-```
-
-## Testing the API
-
-Once the application is running, you can test the chat endpoint with:
+Chat:
 
 ```bash
-curl -X POST "http://localhost:5000/api/ai/chat" \
-  -H "Content-Type: application/json" \
-  -d '{"prompt": "What is the capital of France?"}'
+curl -X POST http://localhost:5000/api/ai/chat -H "Content-Type: application/json" -d '{"prompt":"What is RAG?"}'
 ```
 
-## Expected Response
+Ingest extracted text:
 
-The API should return a JSON response like:
-```json
-{
-  "answer": "The capital of France is Paris."
-}
+```bash
+curl -X POST http://localhost:5000/api/knowledge/documents -H "Content-Type: application/json" -d '{"title":"Policy handbook","source":"policy-handbook","content":"Paste extracted text here."}'
 ```
 
-## Troubleshooting
+Ask a grounded question:
 
-### Connection Issues
+```bash
+curl -X POST http://localhost:5000/api/knowledge/query -H "Content-Type: application/json" -d '{"question":"What does the policy say about leave?","topK":5}'
+```
 
-If you get connection errors with local models:
-1. Check if Ollama server is running (`ollama serve`)
-2. Verify the endpoint in your configuration matches what Ollama is listening on
-3. Try accessing `http://localhost:11434` directly in your browser to confirm Ollama is working
+## Configuration
 
-### Model Issues
+Use environment variables for deployment:
 
-If you get model loading errors:
-1. Check that the model name in your configuration exactly matches the one pulled with Ollama
-2. Use `ollama list` to see available models
-3. Pull the required model if it's not installed
+- `Ai__Endpoint`
+- `Ai__Model`
+- `Ai__EmbeddingModel`
+- `ConnectionStrings__KnowledgeBase`
 
-## Model Recommendations
+Never commit real credentials. The values in appsettings and Compose are local-development defaults.
 
-For local Qwen models, consider these popular options:
-- `qwen2:7b` - Good balance of performance and size
-- `qwen2:14b` - Larger model with better performance 
-- `qwen2:0.5b` - Smaller, fast model for testing
+## Operational notes
 
-These setup guides allow you to use the application flexibly with either OpenAI or Qwen providers while maintaining the same codebase and user experience.
+- Chat and embedding model names must exist in the Ollama installation.
+- Ingestion and query embeddings must use the same model and vector dimensions.
+- Large document parsing, OCR, retries, and batch ingestion belong in a background worker for production.
+- Secure endpoints with authentication and enforce per-user/per-tenant document filters before production use.
+- For exact numeric or transactional questions, query the source-of-truth database using parameterized SQL instead of semantic retrieval.
