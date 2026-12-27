@@ -15,6 +15,7 @@ public sealed class PostgresKnowledgeStore(NpgsqlDataSource dataSource):IKnowled
    embedding vector NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),
    UNIQUE(document_id,chunk_index));
   CREATE INDEX IF NOT EXISTS ix_knowledge_chunks_document_id ON knowledge_chunks(document_id);
+  CREATE INDEX IF NOT EXISTS ix_knowledge_chunks_embedding ON knowledge_chunks USING hnsw (embedding vector_cosine_ops);
   """;
   await using var cmd=new NpgsqlCommand(sql,conn);await cmd.ExecuteNonQueryAsync(ct);
  }
