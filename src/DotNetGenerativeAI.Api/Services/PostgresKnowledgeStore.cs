@@ -5,9 +5,11 @@ public sealed class PostgresKnowledgeStore(NpgsqlDataSource dataSource):IKnowled
 {
  public async Task InitializeAsync(CancellationToken ct)
  {
+  await using(var setup=await dataSource.OpenConnectionAsync(ct))
+  await using(var ext=new NpgsqlCommand("CREATE EXTENSION IF NOT EXISTS vector;",setup))
+   await ext.ExecuteNonQueryAsync(ct);
+  await dataSource.ReloadTypesAsync(ct);
   await using var conn=await dataSource.OpenConnectionAsync(ct);
-  await using(var ext=new NpgsqlCommand("CREATE EXTENSION IF NOT EXISTS vector;",conn))await ext.ExecuteNonQueryAsync(ct);
-  await conn.ReloadTypesAsync(ct);
   const string sql="""
   CREATE TABLE IF NOT EXISTS knowledge_chunks(
    id bigserial PRIMARY KEY,document_id uuid NOT NULL,title varchar(300) NOT NULL,
