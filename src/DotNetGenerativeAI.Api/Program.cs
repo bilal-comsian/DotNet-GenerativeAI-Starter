@@ -25,4 +25,4 @@ if(app.Environment.IsDevelopment()){app.UseSwagger();app.UseSwaggerUI();}
 app.UseHttpsRedirection();app.MapControllers();
 await using(var scope=app.Services.CreateAsyncScope())await scope.ServiceProvider.GetRequiredService<IKnowledgeStore>().InitializeAsync(CancellationToken.None);
 app.Run();
-public partial class Program;
+public partial class Program { }
