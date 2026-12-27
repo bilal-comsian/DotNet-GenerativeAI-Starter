@@ -1,55 +1,5 @@
-# DotNet Generative AI Starter
+# API project
 
-A .NET Web API that sends chat prompts to a local Qwen model served by Ollama.
+This project is the ASP.NET Core API for the repository. For prerequisites, local Ollama and PostgreSQL setup, configuration, chat/streaming endpoints, document ingestion, RAG querying, and tests, see the [root README](../../README.md) and [setup guide](../../SETUP_GUIDE.md).
 
-## Prerequisites
-
-- .NET 10 SDK
-- [Ollama](https://ollama.com/) with a Qwen model downloaded
-
-## Configuration
-
-The default configuration is in `appsettings.json`:
-
-```json
-{
-  "Ai": {
-    "Endpoint": "http://localhost:11434",
-    "Model": "qwen3-coder:30b",
-    "ApiKey": ""
-  }
-}
-```
-
-The `Qwen` environment configuration in `appsettings.Qwen.json` uses `qwen2:7b` instead. Ollama runs locally at `http://localhost:11434`, so no API key is needed. Change `Ai:Model` to the exact name of a model available in your Ollama installation.
-
-## Run
-
-Download the model configured in the default settings and start the API:
-
-```bash
-ollama pull qwen3-coder:30b
-dotnet run
-```
-
-To use the `appsettings.Qwen.json` configuration instead, download its model and set the environment to `Qwen`:
-
-```bash
-ollama pull qwen2:7b
-dotnet run --environment Qwen
-```
-
-Make sure the Ollama service is running before sending requests.
-
-## API
-
-- **POST** `/api/ai/chat`
-- Request: `{"prompt":"your question here"}`
-- Response: `{"answer":"AI response text"}`
-
-## Build
-
-```bash
-dotnet build
-dotnet publish -c Release
-```
+Configuration is loaded from the repository's `appsettings.json` plus environment-specific settings. Use environment variables for secrets and deployment-specific connection strings.
