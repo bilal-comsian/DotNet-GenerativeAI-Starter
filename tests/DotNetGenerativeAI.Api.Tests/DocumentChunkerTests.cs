@@ -1,3 +1,4 @@
+using Xunit;
 using DotNetGenerativeAI.Api.Services;
 namespace DotNetGenerativeAI.Api.Tests;
 public sealed class DocumentChunkerTests
